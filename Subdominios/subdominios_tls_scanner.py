@@ -1,0 +1,409 @@
+"""
+subdominios_tls_scanner.py
+
+Script que recibe un dominio, descubre sus subdominios (crt.sh + amass/subfinder
+en modo pasivo) y revisa los certificados TLS encontrados en Certificate
+Transparency. Entrega un reporte en formato JSON (subdominios + hallazgos).
+
+Uso:
+    python subdominios_tls_scanner.py ------.com
+    python subdominios_tls_scanner.py ------.com --salida resultado.json
+"""
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+
+import requests
+
+# ---------------------------------------------------------------------------
+# CONFIGURACIÓN
+# ---------------------------------------------------------------------------
+
+CRTSH_URL = "https://crt.sh/?q=%25.{dominio}&output=json"
+HTTP_TIMEOUT = 15.0
+HTTP_RETRIES = 2
+HTTP_BACKOFF = 1.0
+USER_AGENT = "Horus-Collector/1.0 (+https://github.com/Nova-Systems-Tec)"
+
+# Días antes de expirar un certificado para marcarlo como hallazgo
+DIAS_AVISO_EXPIRACION = 30
+
+# Nombre del módulo; se guarda en cada hallazgo para saber quién lo generó
+MODULE_NAME = "subdominios_tls"
+
+class Category(str, Enum):
+    INFRASTRUCTURE = "infraestructura"
+    IDENTITY = "identidad"
+    CONFIGURATION = "configuracion"
+    LEAKS = "fugas"
+
+
+class Severity(str, Enum):
+    LOW = "bajo"
+    MEDIUM = "medio"
+    HIGH = "alto"
+
+
+class FuenteStatus(str, Enum):
+    OK = "ok"
+    UNAVAILABLE = "unavailable"
+    NO_INSTALADO = "no_instalado"   # para amass/subfinder si no están en el PATH
+
+
+@dataclass
+class Certificado:
+    id_crtsh: int
+    common_name: str
+    nombres_alternativos: list
+    emisor: str
+    no_antes: str
+    no_despues: str
+    serial: str
+
+
+@dataclass
+class Finding:
+    modulo_origen: str
+    categoria: Category
+    severidad: Severity
+    titulo: str
+    detalle: str
+    evidencia: dict = field(default_factory=dict)
+
+
+@dataclass
+class ScanReport:
+    dominio: str
+    fecha_escaneo: str
+    subdominios: list = field(default_factory=list)
+    certificados: list = field(default_factory=list)
+    hallazgos: list = field(default_factory=list)
+    checks_no_disponibles: list = field(default_factory=list)
+
+
+class SourceUnavailable(Exception):
+    def __init__(self, check_name):
+        super().__init__(check_name)
+        self.check_name = check_name
+
+
+# ---------------------------------------------------------------------------
+# CLIENTE CRT.SH (Certificate Transparency)
+# ---------------------------------------------------------------------------
+
+class CrtShClient:
+    def __init__(self, timeout=HTTP_TIMEOUT, retries=HTTP_RETRIES, backoff=HTTP_BACKOFF):
+        self._timeout = timeout
+        self._retries = retries
+        self._backoff = backoff
+        self._session = requests.Session()
+        self._session.headers.update({"User-Agent": USER_AGENT})
+
+    def consultar(self, dominio):
+        # Devuelve la lista cruda de entradas JSON de crt.sh, o lanza
+        # SourceUnavailable si no se pudo obtener tras los reintentos.
+        url = CRTSH_URL.format(dominio=dominio)
+        for intento in range(self._retries + 1):
+            try:
+                resp = self._session.get(url, timeout=self._timeout)
+                if resp.status_code == 200:
+                    # crt.sh a veces regresa vacío en vez de "[]" si no hay nada
+                    texto = resp.text.strip()
+                    return json.loads(texto) if texto else []
+                # 503/429: crt.sh saturado, vale la pena reintentar
+            except (requests.RequestException, json.JSONDecodeError):
+                pass
+            if intento < self._retries:
+                time.sleep(self._backoff * 2 ** intento)
+        raise SourceUnavailable("crtsh")
+
+
+# ---------------------------------------------------------------------------
+# PARSEO DE RESULTADOS DE CRT.SH
+# ---------------------------------------------------------------------------
+
+VENTANA_RELEVANCIA_DIAS = 730  # ~2 años; certificados más viejos que esto se ignoran (ruido histórico)
+
+
+def parsear_entradas_crtsh(entradas_crudas, dominio_base):
+    subdominios = set()
+    mas_reciente_por_cn = {}
+
+    for entrada in entradas_crudas:
+        nombres = {
+            n.strip().lower()
+            for n in entrada.get("name_value", "").split("\n")
+            if n.strip()
+        }
+        nombres_validos = {
+            n for n in nombres
+            if n == dominio_base or n.endswith("." + dominio_base)
+        }
+        if not nombres_validos:
+            continue
+
+        subdominios.update(nombres_validos)
+        common_name = entrada.get("common_name", "") or "(sin common_name)"
+
+        try:
+            fecha_no_antes = datetime.fromisoformat(
+                entrada.get("not_before", "").replace("Z", "+00:00")
+            )
+        except ValueError:
+            fecha_no_antes = datetime.min.replace(tzinfo=timezone.utc)
+        if fecha_no_antes.tzinfo is None:
+            fecha_no_antes = fecha_no_antes.replace(tzinfo=timezone.utc)
+
+        actual = mas_reciente_por_cn.get(common_name)
+        if actual is None or fecha_no_antes > actual[0]:
+            mas_reciente_por_cn[common_name] = (fecha_no_antes, entrada, nombres_validos)
+
+    # Filtro de relevancia: si el certificado más reciente de ese common_name
+    # sigue siendo viejo (nadie lo ha renovado en VENTANA_RELEVANCIA_DIAS),
+    # se asume que el subdominio ya no está en uso y no se reporta como hallazgo.
+    limite = datetime.now(timezone.utc) - __import__("datetime").timedelta(days=VENTANA_RELEVANCIA_DIAS)
+    certificados = [
+        Certificado(
+            id_crtsh=entrada.get("id"),
+            common_name=cn,
+            nombres_alternativos=sorted(nombres_validos),
+            emisor=entrada.get("issuer_name", "desconocido"),
+            no_antes=entrada.get("not_before", ""),
+            no_despues=entrada.get("not_after", ""),
+            serial=entrada.get("serial_number", ""),
+        )
+        for cn, (fecha_no_antes, entrada, nombres_validos) in mas_reciente_por_cn.items()
+        if fecha_no_antes >= limite
+    ]
+
+    return sorted(subdominios), certificados
+
+# ---------------------------------------------------------------------------
+# AMASS / SUBFINDER (enumeración pasiva externa)
+# ---------------------------------------------------------------------------
+
+def _herramienta_disponible(nombre):
+    return shutil.which(nombre) is not None
+
+
+def correr_subfinder(dominio, timeout=60):
+    # subfinder -d dominio -silent  ->  un subdominio por línea en stdout
+    if not _herramienta_disponible("subfinder"):
+        return FuenteStatus.NO_INSTALADO, []
+    try:
+        resultado = subprocess.run(
+            ["subfinder", "-d", dominio, "-silent"],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        encontrados = {
+            linea.strip().lower()
+            for linea in resultado.stdout.splitlines()
+            if linea.strip()
+        }
+        return FuenteStatus.OK, sorted(encontrados)
+    except (subprocess.SubprocessError, OSError):
+        return FuenteStatus.UNAVAILABLE, []
+
+
+def correr_amass(dominio, timeout=120):
+    # amass enum -passive -d dominio -json archivo.json
+    if not _herramienta_disponible("amass"):
+        return FuenteStatus.NO_INSTALADO, []
+    salida_json = f"/tmp/amass_{dominio}.json"
+    try:
+        subprocess.run(
+            ["amass", "enum", "-passive", "-d", dominio, "-json", salida_json],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        encontrados = set()
+        with open(salida_json, "r", encoding="utf-8") as f:
+            for linea in f:
+                try:
+                    registro = json.loads(linea)
+                    nombre = registro.get("name", "").strip().lower()
+                    if nombre:
+                        encontrados.add(nombre)
+                except json.JSONDecodeError:
+                    continue
+        return FuenteStatus.OK, sorted(encontrados)
+    except (subprocess.SubprocessError, OSError, FileNotFoundError):
+        return FuenteStatus.UNAVAILABLE, []
+
+
+# ---------------------------------------------------------------------------
+# CHECKS (revisiones sobre los datos ya recolectados)
+# ---------------------------------------------------------------------------
+
+def _dias_hasta(fecha_iso):
+    # crt.sh entrega fechas tipo "2026-01-15T00:00:00"
+    fecha = datetime.fromisoformat(fecha_iso.replace("Z", "+00:00"))
+    if fecha.tzinfo is None:
+        fecha = fecha.replace(tzinfo=timezone.utc)
+    return (fecha - datetime.now(timezone.utc)).days
+
+
+def check_certificados_expirados(certificados):
+    hallazgos = []
+    for cert in certificados:
+        if not cert.no_despues:
+            continue
+        try:
+            dias = _dias_hasta(cert.no_despues)
+        except ValueError:
+            continue
+        if dias < 0:
+            hallazgos.append(Finding(
+                MODULE_NAME, Category.CONFIGURATION, Severity.HIGH,
+                "Certificado TLS expirado",
+                f"El certificado de {cert.common_name} expiró hace {-dias} día(s).",
+                {"common_name": cert.common_name, "no_despues": cert.no_despues,
+                 "emisor": cert.emisor, "id_crtsh": cert.id_crtsh},
+            ))
+    return hallazgos
+
+
+def check_certificados_por_expirar(certificados, dias_aviso=DIAS_AVISO_EXPIRACION):
+    hallazgos = []
+    for cert in certificados:
+        if not cert.no_despues:
+            continue
+        try:
+            dias = _dias_hasta(cert.no_despues)
+        except ValueError:
+            continue
+        if 0 <= dias <= dias_aviso:
+            hallazgos.append(Finding(
+                MODULE_NAME, Category.CONFIGURATION, Severity.MEDIUM,
+                "Certificado TLS próximo a expirar",
+                f"El certificado de {cert.common_name} expira en {dias} día(s).",
+                {"common_name": cert.common_name, "no_despues": cert.no_despues,
+                 "emisor": cert.emisor, "id_crtsh": cert.id_crtsh},
+            ))
+    return hallazgos
+
+
+# Fragmentos de nombre que suelen indicar superficie expuesta sin querer
+PATRONES_SENSIBLES = (
+    "admin", "staging", "dev", "test", "vpn", "git", "jenkins",
+    "grafana", "kibana", "backup", "api-internal", "intranet",
+)
+
+
+def check_subdominios_sensibles(subdominios, dominio_base):
+    hallazgos = []
+    encontrados = [
+        s for s in subdominios
+        if any(patron in s.removesuffix("." + dominio_base) for patron in PATRONES_SENSIBLES)
+    ]
+    if encontrados:
+        hallazgos.append(Finding(
+            MODULE_NAME, Category.INFRASTRUCTURE, Severity.MEDIUM,
+            "Subdominios con nombre sensible expuestos",
+            f"Se encontraron {len(encontrados)} subdominio(s) cuyo nombre sugiere "
+            "un panel administrativo, entorno de pruebas o herramienta interna.",
+            {"subdominios": encontrados},
+        ))
+    return hallazgos
+
+
+# ---------------------------------------------------------------------------
+# ORQUESTADOR DEL MÓDULO
+# Junta crt.sh + amass/subfinder + checks y arma el reporte.
+# ---------------------------------------------------------------------------
+
+class SubdominiosTlsScanner:
+    def __init__(self, crtsh_client):
+        self._crtsh = crtsh_client
+
+    def run(self, dominio):
+        report = ScanReport(
+            dominio=dominio,
+            fecha_escaneo=datetime.now(timezone.utc).isoformat(),
+        )
+
+        # Paso 1: crt.sh (fuente principal, obligatoria)
+        try:
+            entradas_crudas = self._crtsh.consultar(dominio)
+        except SourceUnavailable:
+            report.checks_no_disponibles.append("crtsh")
+            entradas_crudas = []
+
+        subdominios_crtsh, certificados = parsear_entradas_crtsh(entradas_crudas, dominio)
+        report.certificados = [asdict(c) for c in certificados]
+
+        # Paso 2: amass y subfinder (fuentes complementarias, no bloquean)
+        estado_subfinder, subdominios_subfinder = correr_subfinder(dominio)
+        estado_amass, subdominios_amass = correr_amass(dominio)
+
+        for nombre_fuente, estado in (("subfinder", estado_subfinder), ("amass", estado_amass)):
+            if estado in (FuenteStatus.UNAVAILABLE, FuenteStatus.NO_INSTALADO):
+                report.checks_no_disponibles.append(nombre_fuente)
+
+        # Paso 3: unir y deduplicar subdominios de las 3 fuentes
+        todos = set(subdominios_crtsh) | set(subdominios_subfinder) | set(subdominios_amass)
+        report.subdominios = sorted(todos)
+
+        # Paso 4: correr los checks sobre los datos ya recolectados
+        report.hallazgos.extend(check_certificados_expirados(certificados))
+        report.hallazgos.extend(check_certificados_por_expirar(certificados))
+        report.hallazgos.extend(check_subdominios_sensibles(report.subdominios, dominio))
+
+        return report
+
+
+def build_scanner():
+    return SubdominiosTlsScanner(CrtShClient())
+
+# ---------------------------------------------------------------------------
+# LÍNEA DE COMANDOS
+# ---------------------------------------------------------------------------
+
+def validate_domain(raw_domain):
+    normalized = raw_domain.strip().lower().rstrip(".")
+    if not normalized or " " in normalized:
+        raise ValueError(f"Dominio inválido: {raw_domain!r}")
+    return normalized
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Descubre subdominios y revisa certificados TLS (CT logs)."
+    )
+    parser.add_argument("dominio", help="Dominio a analizar, ej. github.com")
+    parser.add_argument(
+        "--salida", help="Archivo .json donde guardar el reporte (opcional)"
+    )
+    return parser.parse_args()
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    args = parse_args()
+
+    try:
+        dominio = validate_domain(args.dominio)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+
+    report = build_scanner().run(dominio)
+    output = json.dumps(asdict(report), ensure_ascii=False, indent=2)
+
+    if args.salida:
+        with open(args.salida, "w", encoding="utf-8") as file:
+            file.write(output)
+        print(f"Reporte guardado en {args.salida}")
+    else:
+        print(output)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
