@@ -119,7 +119,6 @@ class DomainNotFound(Exception):
 # ---------------------------------------------------------------------------
 # VALIDACIÓN DEL DOMINIO
 # Protege contra entradas raras o maliciosas antes de hacer cualquier consulta
-# (riesgo A05 Injection de tu slide de OWASP).
 # ---------------------------------------------------------------------------
 
 # Reglas: etiquetas de 1 a 63 caracteres (letras, números y guion), sin
@@ -139,8 +138,6 @@ def validate_domain(raw_domain):
 
 # ---------------------------------------------------------------------------
 # CLIENTE DNS
-# Es el único lugar que habla con dnspython. Si algún día se cambia la
-# librería o la forma de consultar, solo se toca esta clase.
 # ---------------------------------------------------------------------------
 
 class DnsClient:
