@@ -361,6 +361,15 @@ class SubdominiosTlsScanner:
 def build_scanner():
     return SubdominiosTlsScanner(CrtShClient())
 
+
+def escanear(dominio):
+    # Punto de entrada que usará el orquestador: recibe un dominio,
+    # regresa el reporte ya como dict (listo para json.dumps o para
+    # que el orquestador tome report["hallazgos"] y lo guarde).
+    dominio = validate_domain(dominio)
+    report = build_scanner().run(dominio)
+    return asdict(report)
+
 # ---------------------------------------------------------------------------
 # LÍNEA DE COMANDOS
 # ---------------------------------------------------------------------------
