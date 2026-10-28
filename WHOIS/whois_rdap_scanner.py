@@ -73,6 +73,7 @@ class Severity(str, Enum):
     LOW = "bajo"
     MEDIUM = "medio"
     HIGH = "alto"
+    INFO = "informativo"
 
 
 class FetchStatus(str, Enum):
@@ -407,6 +408,14 @@ class ContactExposureCheck:
             {"roles": info.roles_con_contacto_visible},
         )]
 
+def build_no_findings():
+    # Hallazgo informativo: deja constancia de que las revisiones no detectaron problemas
+    return Finding(
+        MODULE_NAME, Category.CONFIGURATION, Severity.INFO,
+        "Sin hallazgos",
+        "Las revisiones del registro no detectaron problemas.",
+        {},
+    )
 
 # ---------------------------------------------------------------------------
 # ORQUESTADOR
@@ -440,6 +449,10 @@ class WhoisScanner:
         report.registros["rdap"].update(info.to_dict())
         for check in self._checks:
             report.hallazgos.extend(check.run(info, now))
+
+        # Paso 5: si ninguna revisión encontró problemas, se deja constancia
+        if not report.hallazgos:
+            report.hallazgos.append(build_no_findings())
         return report
 
 
