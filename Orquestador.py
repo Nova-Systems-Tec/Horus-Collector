@@ -41,9 +41,9 @@ class ModuleSpec:
 
 
 MODULES = [
-    ModuleSpec("dns", "dns_scanner.py", timeout=60),
+    ModuleSpec("dns", "DNS/dns_scanner.py", timeout=60),
     # amass (120s) + subfinder (60s) + crt.sh con reintentos
-    ModuleSpec("subdominios_tls", "subdominios_tls_scanner.py", timeout=300),
+    ModuleSpec("subdominios_tls", "Subdominios/subdominios_tls_scanner.py", timeout=300),
 ]
 
 # Cuántos módulos corren al mismo tiempo
