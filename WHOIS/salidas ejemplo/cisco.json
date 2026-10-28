@@ -1,0 +1,27 @@
+{
+  "dominio": "xxxxxx.com",
+  "fecha_escaneo": "2026-10-28T22:59:17.098758+00:00",
+  "registros": {
+    "rdap": {
+      "estado": "ok",
+      "registrador": "GoDaddy.com, LLC",
+      "fecha_registro": "1996-05-29T04:00:00+00:00",
+      "fecha_vencimiento": "2030-05-28T04:00:00+00:00",
+      "ultima_modificacion": "2026-06-18T01:12:07+00:00",
+      "estados": [
+        "clientdeleteprohibited",
+        "clientrenewprohibited",
+        "clienttransferprohibited",
+        "clientupdateprohibited"
+      ],
+      "nameservers": [
+        "ns1.afternic.com",
+        "ns2.afternic.com"
+      ],
+      "dnssec_firmado": false,
+      "roles_con_contacto_visible": []
+    }
+  },
+  "hallazgos": [],
+  "checks_no_disponibles": []
+}
