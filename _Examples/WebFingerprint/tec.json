@@ -1,0 +1,20 @@
+{
+  "dominio": "tec.mx",
+  "fecha_escaneo": "2026-10-29T22:14:38.570582+00:00",
+  "url_final": "https://tec.mx/es",
+  "codigo_http": 200,
+  "tecnologias": [
+    {
+      "nombre": "nginx",
+      "version": null,
+      "fuente": "cabecera server"
+    },
+    {
+      "nombre": "Drupal",
+      "version": "11",
+      "fuente": "cabecera x-generator"
+    }
+  ],
+  "hallazgos": [],
+  "checks_no_disponibles": []
+}
