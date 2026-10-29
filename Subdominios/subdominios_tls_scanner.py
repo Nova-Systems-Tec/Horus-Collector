@@ -12,6 +12,7 @@ Uso:
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -37,6 +38,11 @@ DIAS_AVISO_EXPIRACION = 30
 
 # Nombre del módulo; se guarda en cada hallazgo para saber quién lo generó
 MODULE_NAME = "subdominios_tls"
+# Mismo patrón estricto que usan el orquestador y dns_scanner.py: rechaza
+# "-config", "../../etc/x", espacios y cualquier cosa que no sea un dominio.
+DOMAIN_PATTERN = re.compile(
+    r"^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$"
+)
 
 class Category(str, Enum):
     INFRASTRUCTURE = "infraestructura"
@@ -250,7 +256,9 @@ def _dias_hasta(fecha_iso):
 
 
 def check_certificados_expirados(certificados):
-    hallazgos = []
+    # Un certificado expirado en CT logs es historial: no confirma que el sitio
+    # lo siga usando. Por eso se agrupan en UN solo hallazgo de severidad media.
+    expirados = []
     for cert in certificados:
         if not cert.no_despues:
             continue
@@ -259,14 +267,27 @@ def check_certificados_expirados(certificados):
         except ValueError:
             continue
         if dias < 0:
-            hallazgos.append(Finding(
-                MODULE_NAME, Category.CONFIGURATION, Severity.HIGH,
-                "Certificado TLS expirado",
-                f"El certificado de {cert.common_name} expiró hace {-dias} día(s).",
-                {"common_name": cert.common_name, "no_despues": cert.no_despues,
-                 "emisor": cert.emisor, "id_crtsh": cert.id_crtsh},
-            ))
-    return hallazgos
+            expirados.append({
+                "common_name": cert.common_name,
+                "dias_expirado": -dias,
+                "no_despues": cert.no_despues,
+                "id_crtsh": cert.id_crtsh,
+            })
+    if not expirados:
+        return []
+
+    expirados.sort(key=lambda c: c["dias_expirado"])   # los más recientes primero
+    recientes = sum(c["dias_expirado"] <= 90 for c in expirados)
+    return [Finding(
+        MODULE_NAME, Category.CONFIGURATION, Severity.MEDIUM,
+        "Certificados TLS expirados",
+        f"{len(expirados)} certificado(s) expirado(s) según CT logs, "
+        f"{recientes} en los últimos 90 días. Un certificado expirado en el "
+        "registro no confirma que el sitio lo siga usando: conviene revisar "
+        "primero los más recientes.",
+        {"total": len(expirados), "ultimos_90_dias": recientes,
+         "certificados": expirados},
+    )]
 
 
 def check_certificados_por_expirar(certificados, dias_aviso=DIAS_AVISO_EXPIRACION):
@@ -376,7 +397,7 @@ def escanear(dominio):
 
 def validate_domain(raw_domain):
     normalized = raw_domain.strip().lower().rstrip(".")
-    if not normalized or " " in normalized:
+    if not DOMAIN_PATTERN.match(normalized):
         raise ValueError(f"Dominio inválido: {raw_domain!r}")
     return normalized
 
