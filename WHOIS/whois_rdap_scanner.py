@@ -12,6 +12,7 @@ Uso:
 import argparse
 import json
 import re
+import socket
 import sys
 import time
 from dataclasses import asdict, dataclass, field
@@ -28,6 +29,12 @@ import requests
 # Lista oficial de IANA que indica qué servidor RDAP atiende cada extensión
 # (.com, .net, .mx, etc.)
 BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json"
+
+# TLDs without RDAP: queried through classic WHOIS (TCP port 43)
+WHOIS_PORT = 43
+WHOIS_ONLY_SERVERS = {
+    "mx": "whois.mx",
+}
 
 # Segundos máximos de espera por petición web
 HTTP_TIMEOUT = 15
@@ -86,9 +93,10 @@ class FetchStatus(str, Enum):
 
 @dataclass(frozen=True)
 class FetchResult:
-    # Respuesta de una consulta: un estado y el JSON recibido (si lo hubo)
+    # Query answer: a status, the received data (if any) and where it came from
     status: FetchStatus
     data: dict = field(default_factory=dict)
+    source: str = "rdap"
 
 
 @dataclass
@@ -209,7 +217,7 @@ class RdapClient:
         return FetchResult(FetchStatus.UNAVAILABLE)
 
     def _find_server(self, tld):
-        # Busca en la lista de IANA el servidor RDAP de la extensión
+        # Looks up the RDAP server of the extension in the IANA list
         if self._bootstrap is None:
             result = self._get_json(BOOTSTRAP_URL)
             if result.status is not FetchStatus.OK:
@@ -230,6 +238,71 @@ class RdapClient:
             return FetchResult(status)
         return self._get_json(f"{base_url}domain/{domain}")
 
+
+class WhoisPortClient:
+    # Classic WHOIS over TCP port 43, used for TLDs that have no RDAP server
+    def __init__(
+        self,
+        servers=None,
+        timeout=HTTP_TIMEOUT,
+        retries=RETRIES,
+        backoff=BACKOFF,
+    ):
+        self._servers = servers or WHOIS_ONLY_SERVERS
+        self._timeout = timeout
+        self._retries = retries
+        self._backoff = backoff
+
+    def _query(self, server, domain):
+        # Returns the raw text answer, or None if the connection failed
+        try:
+            with socket.create_connection((server, WHOIS_PORT), timeout=self._timeout) as sock:
+                sock.sendall(f"{domain}\r\n".encode("ascii"))
+                chunks = []
+                while True:
+                    chunk = sock.recv(4096)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+        except OSError:
+            return None
+        return b"".join(chunks).decode("utf-8", errors="replace")
+
+    @staticmethod
+    def _classify(text):
+        lowered = text.lower()
+        if "domain name:" in lowered:
+            return FetchResult(FetchStatus.OK, {"raw": text}, "whois")
+        if "not_found" in lowered or "not found" in lowered or "no match" in lowered:
+            return FetchResult(FetchStatus.NOT_FOUND)
+        return FetchResult(FetchStatus.UNAVAILABLE)
+
+    def lookup(self, domain):
+        tld = domain.rsplit(".", 1)[-1]
+        server = self._servers.get(tld)
+        if server is None:
+            return FetchResult(FetchStatus.NO_SERVER)
+
+        for attempt in range(self._retries + 1):
+            text = self._query(server, domain)
+            if text is not None:
+                return self._classify(text)
+            if attempt < self._retries:
+                time.sleep(self._backoff * 2 ** attempt)
+        return FetchResult(FetchStatus.UNAVAILABLE)
+
+
+class RegistryLookup:
+    # Chooses WHOIS for TLDs without RDAP and RDAP for everything else
+    def __init__(self, rdap_client, whois_client):
+        self._rdap = rdap_client
+        self._whois = whois_client
+
+    def lookup(self, domain):
+        tld = domain.rsplit(".", 1)[-1]
+        if tld in WHOIS_ONLY_SERVERS:
+            return self._whois.lookup(domain)
+        return self._rdap.lookup(domain)
 
 # ---------------------------------------------------------------------------
 # INTERPRETACIÓN DE LA RESPUESTA
@@ -310,6 +383,42 @@ def parse_rdap(data):
                 info.roles_con_contacto_visible.append(role)
     return info
 
+def parse_whois(data):
+    # Reads the plain-text WHOIS answer of NIC Mexico into the same RdapInfo
+    info = RdapInfo()
+    section = ""
+
+    for line in data.get("raw", "").splitlines():
+        if not line.strip() or line.startswith("%"):
+            continue
+
+        key, _, value = line.partition(":")
+        key = key.strip().lower()
+        value = value.strip()
+
+        if not line[0].isspace():
+            section = key
+            if key == "created on":
+                info.fecha_registro = parse_date(value)
+            elif key == "expiration date":
+                info.fecha_vencimiento = parse_date(value)
+            elif key == "last updated on":
+                info.ultima_modificacion = parse_date(value)
+            elif key == "registrar":
+                info.registrador = value
+            elif key == "dnssec ds records":
+                info.dnssec_firmado = False
+            continue
+
+        if section == "name servers" and key == "dns" and value:
+            info.nameservers.append(value.split()[0].lower())
+        elif section == "dnssec ds records":
+            info.dnssec_firmado = True
+
+    return info
+
+
+PARSERS = {"rdap": parse_rdap, "whois": parse_whois}
 
 # ---------------------------------------------------------------------------
 # REVISIONES (CHECKS)
@@ -437,7 +546,10 @@ class WhoisScanner:
         # Paso 2: si el dominio no está registrado, no hay nada que revisar
         if result.status is FetchStatus.NOT_FOUND:
             raise DomainNotFound(domain)
-        report.registros["rdap"] = {"estado": result.status.value}
+        report.registros["rdap"] = {
+            "estado": result.status.value,
+            "fuente": result.source,
+        }
 
         # Paso 3: si no se pudo consultar, se anota como no disponible
         if result.status is not FetchStatus.OK:
@@ -445,7 +557,7 @@ class WhoisScanner:
             return report
 
         # Paso 4: ordenar los datos y correr cada revisión
-        info = parse_rdap(result.data)
+        info = PARSERS[result.source](result.data)
         report.registros["rdap"].update(info.to_dict())
         for check in self._checks:
             report.hallazgos.extend(check.run(info, now))
@@ -464,7 +576,7 @@ def build_scanner():
         CriticalStatusCheck(),
         ContactExposureCheck(),
     ]
-    return WhoisScanner(RdapClient(), checks)
+    return WhoisScanner(RegistryLookup(RdapClient(), WhoisPortClient()), checks)
 
 
 # ---------------------------------------------------------------------------

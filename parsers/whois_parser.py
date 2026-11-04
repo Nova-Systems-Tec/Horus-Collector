@@ -115,6 +115,7 @@ def _parsear_registro(rdap):
         raise WhoisParseError(f"{contexto}: 'estados' debe ser una lista")
 
     return {
+        "fuente": str(rdap.get("fuente") or "rdap").strip().lower(),
         "registrador": str(rdap.get("registrador") or "").strip(),
         "fecha_vencimiento": _fecha_opcional(rdap, "fecha_vencimiento", contexto),
         "ultima_modificacion": _fecha_opcional(rdap, "ultima_modificacion", contexto),
