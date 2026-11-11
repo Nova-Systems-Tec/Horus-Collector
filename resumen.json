@@ -1,0 +1,31 @@
+{
+  "dominio": "github.com",
+  "fecha_escaneo": "2026-11-11T23:01:02.222532+00:00",
+  "url_final": "https://github.com/",
+  "codigo_http": 200,
+  "tecnologias": [
+    {
+      "nombre": "github.com",
+      "version": null,
+      "fuente": "cabecera server"
+    }
+  ],
+  "fuentes_no_disponibles": [],
+  "total_hallazgos": 1,
+  "hallazgos": [
+    {
+      "modulo_origen": "web_fingerprint",
+      "categoria": "configuracion",
+      "titulo": "Cookies sin atributo HttpOnly",
+      "detalle": "Estas cookies pueden leerse desde JavaScript. Revisar si alguna es de sesión (las de analítica suelen necesitarlo).",
+      "activo_afectado": "github.com",
+      "evidencia": {
+        "cookies": [
+          "_octo"
+        ]
+      },
+      "recomendacion": "Agregar HttpOnly a las cookies de sesión y de autenticación.",
+      "fecha_deteccion": "2026-11-11T23:01:02.222532+00:00"
+    }
+  ]
+}
