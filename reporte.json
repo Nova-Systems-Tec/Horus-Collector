@@ -1,0 +1,1714 @@
+{
+  "dominio": "github.com",
+  "fecha_escaneo": "2026-11-19T20:33:27.883947+00:00",
+  "ejecuciones": [
+    {
+      "modulo": "dns",
+      "estado": "ok",
+      "duracion_s": 0.55,
+      "intentos": 1,
+      "error": "",
+      "checks_no_disponibles": []
+    },
+    {
+      "modulo": "subdominios_tls",
+      "estado": "ok",
+      "duracion_s": 2.71,
+      "intentos": 1,
+      "error": "",
+      "checks_no_disponibles": [
+        "subfinder",
+        "amass"
+      ]
+    },
+    {
+      "modulo": "whois_rdap",
+      "estado": "ok",
+      "duracion_s": 0.62,
+      "intentos": 1,
+      "error": "",
+      "checks_no_disponibles": []
+    },
+    {
+      "modulo": "web_fingerprint",
+      "estado": "ok",
+      "duracion_s": 0.94,
+      "intentos": 1,
+      "error": "",
+      "checks_no_disponibles": []
+    },
+    {
+      "modulo": "identidad_fugas",
+      "estado": "ok",
+      "duracion_s": 2.57,
+      "intentos": 1,
+      "error": "",
+      "checks_no_disponibles": [
+        "brechas"
+      ]
+    }
+  ],
+  "hallazgos": [
+    {
+      "modulo_origen": "dns",
+      "categoria": "configuracion",
+      "severidad": "bajo",
+      "titulo": "DNSSEC no habilitado",
+      "detalle": "El dominio no tiene cadena de confianza DNSSEC.",
+      "evidencia": {}
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificados TLS expirados",
+      "detalle": "27 certificado(s) expirado(s) según CT logs, 19 en los últimos 90 días. Un certificado expirado en el registro no confirma que el sitio lo siga usando: conviene revisar primero los más recientes.",
+      "evidencia": {
+        "total": 27,
+        "ultimos_90_dias": 19,
+        "certificados": [
+          {
+            "common_name": "communication.github.com",
+            "dias_expirado": 3,
+            "no_despues": "2026-11-17T10:08:57",
+            "id_crtsh": 28973282985
+          },
+          {
+            "common_name": "dev-days.github.com",
+            "dias_expirado": 4,
+            "no_despues": "2026-11-16T00:05:08",
+            "id_crtsh": 28941777803
+          },
+          {
+            "common_name": "ws.help.github.com",
+            "dias_expirado": 8,
+            "no_despues": "2026-11-12T18:28:37",
+            "id_crtsh": 28865610444
+          },
+          {
+            "common_name": "ducky.github.com",
+            "dias_expirado": 8,
+            "no_despues": "2026-11-12T07:41:50",
+            "id_crtsh": 28849204446
+          },
+          {
+            "common_name": "livesend.github.com",
+            "dias_expirado": 8,
+            "no_despues": "2026-11-12T05:47:25",
+            "id_crtsh": 28894350321
+          },
+          {
+            "common_name": "*.examadmin.github.com",
+            "dias_expirado": 13,
+            "no_despues": "2026-11-06T23:59:59",
+            "id_crtsh": 28661623958
+          },
+          {
+            "common_name": "*.examregistration-api.github.com",
+            "dias_expirado": 13,
+            "no_despues": "2026-11-06T23:59:59",
+            "id_crtsh": 28661680418
+          },
+          {
+            "common_name": "*.examregistration-uat-api.github.com",
+            "dias_expirado": 13,
+            "no_despues": "2026-11-06T23:59:59",
+            "id_crtsh": 28661755950
+          },
+          {
+            "common_name": "classroom.github.com",
+            "dias_expirado": 18,
+            "no_despues": "2026-11-02T14:09:46",
+            "id_crtsh": 28528991198
+          },
+          {
+            "common_name": "emails.github.com",
+            "dias_expirado": 18,
+            "no_despues": "2026-11-01T23:59:59",
+            "id_crtsh": 28510607316
+          },
+          {
+            "common_name": "mailing.github.com",
+            "dias_expirado": 18,
+            "no_despues": "2026-11-01T23:59:59",
+            "id_crtsh": 28510709935
+          },
+          {
+            "common_name": "*.review-lab.github.com",
+            "dias_expirado": 18,
+            "no_despues": "2026-11-01T23:59:59",
+            "id_crtsh": 28511173702
+          },
+          {
+            "common_name": "*.github.io",
+            "dias_expirado": 19,
+            "no_despues": "2026-10-31T23:38:01",
+            "id_crtsh": 28476246866
+          },
+          {
+            "common_name": "spotlights-feed.github.com",
+            "dias_expirado": 20,
+            "no_despues": "2026-10-31T04:31:19",
+            "id_crtsh": 28453632039
+          },
+          {
+            "common_name": "vpn-ca.iad.github.com",
+            "dias_expirado": 25,
+            "no_despues": "2026-10-25T23:30:08",
+            "id_crtsh": 28305538527
+          },
+          {
+            "common_name": "api.mcp.github.com",
+            "dias_expirado": 29,
+            "no_despues": "2026-10-22T19:38:13",
+            "id_crtsh": 28220567579
+          },
+          {
+            "common_name": "asset-generator.github.com",
+            "dias_expirado": 45,
+            "no_despues": "2026-10-06T07:47:51",
+            "id_crtsh": 27777566568
+          },
+          {
+            "common_name": "*.examadmin-uat.github.com",
+            "dias_expirado": 75,
+            "no_despues": "2026-09-05T23:59:59",
+            "id_crtsh": 20811542653
+          },
+          {
+            "common_name": "*.proxima-review-lab.github.com",
+            "dias_expirado": 78,
+            "no_despues": "2026-09-02T23:15:23",
+            "id_crtsh": 26898585885
+          },
+          {
+            "common_name": "import2.github.com",
+            "dias_expirado": 140,
+            "no_despues": "2026-07-02T23:59:59",
+            "id_crtsh": 19383785100
+          },
+          {
+            "common_name": "mona-arcade.github.com",
+            "dias_expirado": 253,
+            "no_despues": "2026-03-12T08:25:50",
+            "id_crtsh": 23071390749
+          },
+          {
+            "common_name": "examregistration.github.com",
+            "dias_expirado": 256,
+            "no_despues": "2026-03-08T23:59:59",
+            "id_crtsh": 20881120850
+          },
+          {
+            "common_name": "examadmin.github.com",
+            "dias_expirado": 292,
+            "no_despues": "2026-01-31T23:59:59",
+            "id_crtsh": 20035964173
+          },
+          {
+            "common_name": "examadmin-uat.github.com",
+            "dias_expirado": 292,
+            "no_despues": "2026-01-31T23:59:59",
+            "id_crtsh": 20811557516
+          },
+          {
+            "common_name": "examregistration-api.github.com",
+            "dias_expirado": 292,
+            "no_despues": "2026-01-31T23:59:59",
+            "id_crtsh": 20035945537
+          },
+          {
+            "common_name": "examregistration-uat-api.github.com",
+            "dias_expirado": 292,
+            "no_despues": "2026-01-31T23:59:59",
+            "id_crtsh": 20036675896
+          },
+          {
+            "common_name": "examregistration-uat.github.com",
+            "dias_expirado": 292,
+            "no_despues": "2026-01-31T23:59:59",
+            "id_crtsh": 20035982324
+          }
+        ]
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de support.enterprise.github.com expira en 29 día(s).",
+      "evidencia": {
+        "common_name": "support.enterprise.github.com",
+        "no_despues": "2026-12-18T23:35:19",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+        "id_crtsh": 29767932861
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de ws.support.github.com expira en 29 día(s).",
+      "evidencia": {
+        "common_name": "ws.support.github.com",
+        "no_despues": "2026-12-18T23:12:41",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+        "id_crtsh": 29675618468
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de api.security.github.com expira en 29 día(s).",
+      "evidencia": {
+        "common_name": "api.security.github.com",
+        "no_despues": "2026-12-18T23:12:22",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+        "id_crtsh": 29675824784
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de model-launchkit.github.com expira en 26 día(s).",
+      "evidencia": {
+        "common_name": "model-launchkit.github.com",
+        "no_despues": "2026-12-16T20:16:47",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+        "id_crtsh": 29533647640
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de skills.github.com expira en 26 día(s).",
+      "evidencia": {
+        "common_name": "skills.github.com",
+        "no_despues": "2026-12-16T15:51:51",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+        "id_crtsh": 29520918193
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de bug-bash.github.com expira en 14 día(s).",
+      "evidencia": {
+        "common_name": "bug-bash.github.com",
+        "no_despues": "2026-12-04T19:47:18",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+        "id_crtsh": 29713060449
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de awesome-copilot.github.com expira en 14 día(s).",
+      "evidencia": {
+        "common_name": "awesome-copilot.github.com",
+        "no_despues": "2026-12-04T14:17:49",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+        "id_crtsh": 29375042519
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de copilot-reports.github.com expira en 10 día(s).",
+      "evidencia": {
+        "common_name": "copilot-reports.github.com",
+        "no_despues": "2026-11-30T00:07:52",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+        "id_crtsh": 29212308008
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de copilot-billing-preview.github.com expira en 8 día(s).",
+      "evidencia": {
+        "common_name": "copilot-billing-preview.github.com",
+        "no_despues": "2026-11-28T13:29:48",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+        "id_crtsh": 29164720548
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de *.octocaptcha.review-lab.github.com expira en 8 día(s).",
+      "evidencia": {
+        "common_name": "*.octocaptcha.review-lab.github.com",
+        "no_despues": "2026-11-27T23:59:59",
+        "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+        "id_crtsh": 29147563935
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de gameoff.github.com expira en 7 día(s).",
+      "evidencia": {
+        "common_name": "gameoff.github.com",
+        "no_despues": "2026-11-26T23:17:18",
+        "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+        "id_crtsh": 29345217214
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "configuracion",
+      "severidad": "medio",
+      "titulo": "Certificado TLS próximo a expirar",
+      "detalle": "El certificado de dev.gtm.github.com expira en 26 día(s).",
+      "evidencia": {
+        "common_name": "dev.gtm.github.com",
+        "no_despues": "2026-12-15T23:59:59",
+        "emisor": "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=GeoTrust TLS RSA CA G1",
+        "id_crtsh": 27212647776
+      }
+    },
+    {
+      "modulo_origen": "subdominios_tls",
+      "categoria": "infraestructura",
+      "severidad": "medio",
+      "titulo": "Subdominios con nombre sensible expuestos",
+      "detalle": "Se encontraron 8 subdominio(s) cuyo nombre sugiere un panel administrativo, entorno de pruebas o herramienta interna.",
+      "evidencia": {
+        "subdominios": [
+          "codespaces-dev.github.com",
+          "dev-days.github.com",
+          "dev.gtm.github.com",
+          "examadmin-uat.github.com",
+          "examadmin.github.com",
+          "staging-lab.github.com",
+          "vpn-ca.iad.github.com",
+          "workspaces-dev.github.com"
+        ]
+      }
+    },
+    {
+      "modulo_origen": "whois_rdap",
+      "categoria": "configuracion",
+      "severidad": "informativo",
+      "titulo": "Sin hallazgos",
+      "detalle": "Las revisiones del registro no detectaron problemas.",
+      "evidencia": {}
+    },
+    {
+      "modulo_origen": "web_fingerprint",
+      "categoria": "configuracion",
+      "severidad": "bajo",
+      "titulo": "Cookies sin atributo HttpOnly",
+      "detalle": "Estas cookies pueden leerse desde JavaScript. Revisar si alguna es de sesión (las de analítica suelen necesitarlo).",
+      "evidencia": {
+        "cookies": [
+          "_octo"
+        ]
+      }
+    },
+    {
+      "modulo_origen": "identidad_fugas",
+      "categoria": "identidad",
+      "severidad": "bajo",
+      "titulo": "Claves DKIM de 1024 bits",
+      "detalle": "Una o más claves DKIM parecen ser RSA de 1024 bits. Cumple el mínimo del RFC 8301, pero se recomienda rotarlas a 2048 bits.",
+      "evidencia": {
+        "total": 2,
+        "claves": [
+          {
+            "selector": "k1",
+            "bytes_de_clave": 162
+          },
+          {
+            "selector": "selector1",
+            "bytes_de_clave": 162
+          }
+        ]
+      }
+    }
+  ],
+  "resumen": {
+    "modulos_ok": 5,
+    "modulos_con_error": 0,
+    "total_hallazgos": 18,
+    "por_severidad": {
+      "bajo": 3,
+      "medio": 14,
+      "informativo": 1
+    },
+    "por_categoria": {
+      "configuracion": 16,
+      "infraestructura": 1,
+      "identidad": 1
+    }
+  },
+  "modulos": {
+    "dns": {
+      "dominio": "github.com",
+      "fecha_escaneo": "2026-11-19T20:33:28.168969+00:00",
+      "registros": {
+        "A": {
+          "estado": "ok",
+          "valores": [
+            "140.82.113.4"
+          ]
+        },
+        "AAAA": {
+          "estado": "no_record",
+          "valores": []
+        },
+        "NS": {
+          "estado": "ok",
+          "valores": [
+            "dns4.p08.nsone.net.",
+            "ns-1283.awsdns-32.org.",
+            "ns-1707.awsdns-21.co.uk.",
+            "ns-421.awsdns-52.com.",
+            "ns-520.awsdns-01.net.",
+            "dns1.p08.nsone.net.",
+            "dns2.p08.nsone.net.",
+            "dns3.p08.nsone.net."
+          ]
+        },
+        "MX": {
+          "estado": "ok",
+          "valores": [
+            "0 github-com.mail.protection.outlook.com."
+          ]
+        },
+        "TXT": {
+          "estado": "ok",
+          "valores": [
+            "\"calendly-site-verification=at0DQARi7IZvJtXQAWhMqpmIzpvoBNF7aam5VKKxP\"",
+            "\"cursor-domain-verification-gtfwmt=1rfLOtiTngX5QSxD5HvNKTvm3\"",
+            "\"docusign=087098e3-3d46-47b7-9b4e-8a23028154cd\"",
+            "\"facebook-domain-verification=39xu4jzl7roi7x0n93ldkxjiaarx50\"",
+            "\"google-site-verification=82Le34Flgtd15ojYhHlGF_6g72muSjamlMVThBOJpks\"",
+            "\"google-site-verification=UTM-3akMgubp6tQtgEuAkYNYLyYAvpTnnSrDMWoDR3o\"",
+            "\"jamf-site-verification=XtaPNIYghF_e_xRDI8CjgQ\"",
+            "\"krisp-domain-verification=ZlyiK7XLhnaoUQb2hpak1PLY7dFkl1WE\"",
+            "\"loom-site-verification=f3787154f1154b7880e720a511ea664d\"",
+            "\"miro-verification=d2e174fdb00c71e0bcf58f8e58c3da2dd80dcfa9\"",
+            "\"openai-domain-verification=dv-3nh33eQwdkotMIAzLrIDVZo1\"",
+            "\"serval-domain-verification-ydryhj=qbkiEakpwEpTvHh5fIiCqtaue\"",
+            "\"shopify-verification-code=t1YPwcmvnxZyBycaCpk1MPyWoFs72o\"",
+            "\"stripe-verification=f88ef17321660a01bab1660454192e014defa29ba7b8de9633c69d6b4912217f\"",
+            "\"v=spf1 ip4:192.30.252.0/22 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.2\" \"27.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all\"",
+            "\"00Dd0000000hHE0=1TBKg000000TN2r\"",
+            "\"MS=6BF03E6AF5CB689E315FB6199603BABF2C88D805\"",
+            "\"MS=ms44452932\"",
+            "\"MS=ms58704441\"",
+            "\"TAILSCALE-xOzoDvFUzZr5YYVCQFuD\"",
+            "\"adobe-idp-site-verification=b92c9e999aef825edc36e0a3d847d2dbad5b2fc0e05c79ddd7a16139b48ecf4b\"",
+            "\"anthropic-domain-verification-4az7qn=if8YWuRRqwLycGJDooumzHtxm\"",
+            "\"apple-domain-verification=RyQhdzTl6Z6x8ZP4\"",
+            "\"atlassian-domain-verification=jjgw98AKv2aeoYFxiL/VFaoyPkn3undEssTRuMg6C/3Fp/iqhkV4HVV7WjYlVeF8\""
+          ]
+        },
+        "SOA": {
+          "estado": "ok",
+          "valores": [
+            "dns1.p08.nsone.net. hostmaster.nsone.net. 1656468023 43200 7200 1209600 3600"
+          ]
+        },
+        "CAA": {
+          "estado": "ok",
+          "valores": [
+            "0 issue \"letsencrypt.org\"",
+            "0 issue \"sectigo.com\"",
+            "0 issuewild \"digicert.com\"",
+            "0 issuewild \"letsencrypt.org\"",
+            "0 issuewild \"sectigo.com\"",
+            "0 issue \"digicert.com\"",
+            "0 issue \"globalsign.com\""
+          ]
+        }
+      },
+      "hallazgos": [
+        {
+          "modulo_origen": "dns",
+          "categoria": "configuracion",
+          "severidad": "bajo",
+          "titulo": "DNSSEC no habilitado",
+          "detalle": "El dominio no tiene cadena de confianza DNSSEC.",
+          "evidencia": {}
+        }
+      ],
+      "checks_no_disponibles": []
+    },
+    "subdominios_tls": {
+      "dominio": "github.com",
+      "fecha_escaneo": "2026-11-19T20:33:28.211367+00:00",
+      "subdominios": [
+        "*.branch.github.com",
+        "*.codespaces-dev.github.com",
+        "*.codespaces-ppe.github.com",
+        "*.codespaces.github.com",
+        "*.examadmin-uat.github.com",
+        "*.examadmin.github.com",
+        "*.examregistration-api.github.com",
+        "*.examregistration-uat-api.github.com",
+        "*.github.com",
+        "*.hq.github.com",
+        "*.id.github.com",
+        "*.octocaptcha.review-lab.github.com",
+        "*.pkg.github.com",
+        "*.proxima-review-lab.github.com",
+        "*.registry.github.com",
+        "*.review-lab.github.com",
+        "*.rs.github.com",
+        "*.smtp.github.com",
+        "*.staging-lab.github.com",
+        "*.stg.github.com",
+        "*.workspaces-dev.github.com",
+        "*.workspaces-ppe.github.com",
+        "*.workspaces.github.com",
+        "api.mcp.github.com",
+        "api.security.github.com",
+        "api.stars.github.com",
+        "asset-generator.github.com",
+        "atom-installer.github.com",
+        "awesome-copilot.github.com",
+        "branch.github.com",
+        "brandguide.github.com",
+        "bug-bash.github.com",
+        "camo.github.com",
+        "central.github.com",
+        "cla.github.com",
+        "classroom.github.com",
+        "cloud.github.com",
+        "codespaces-dev.github.com",
+        "codespaces-ppe.github.com",
+        "codespaces.github.com",
+        "communication.github.com",
+        "community.github.com",
+        "copilot-billing-preview.github.com",
+        "copilot-reports.github.com",
+        "design-camp.github.com",
+        "dev-days.github.com",
+        "dev.gtm.github.com",
+        "docs-front-door.github.com",
+        "docs.github.com",
+        "dodgeball.github.com",
+        "ducky.github.com",
+        "edu.github.com",
+        "education.github.com",
+        "emails.github.com",
+        "enterprise.github.com",
+        "examadmin-uat.github.com",
+        "examadmin.github.com",
+        "examregistration-api.github.com",
+        "examregistration-uat-api.github.com",
+        "examregistration-uat.github.com",
+        "examregistration.github.com",
+        "f.cloud.github.com",
+        "fast.github.com",
+        "gameoff.github.com",
+        "garage.github.com",
+        "ghicons.github.com",
+        "gist.github.com",
+        "github.com",
+        "graphql-stage.github.com",
+        "graphql.github.com",
+        "gsnlink.github.com",
+        "help.github.com",
+        "helpnext.github.com",
+        "hq.github.com",
+        "id.github.com",
+        "import.github.com",
+        "import2.github.com",
+        "importer2.github.com",
+        "jira.github.com",
+        "jobs.github.com",
+        "lab-sandbox.github.com",
+        "lab.github.com",
+        "learn.github.com",
+        "livesend.github.com",
+        "m.communication.github.com",
+        "mac-installer.github.com",
+        "mailing.github.com",
+        "maintainers.github.com",
+        "model-launchkit.github.com",
+        "mona-arcade.github.com",
+        "octocaptcha.review-lab.github.com",
+        "octostatus-production.github.com",
+        "offer.github.com",
+        "partnerportal.github.com",
+        "pkg.github.com",
+        "porter.github.com",
+        "porter2.github.com",
+        "proxima-review-lab.github.com",
+        "raw.github.com",
+        "registry.github.com",
+        "render-lab.github.com",
+        "render.github.com",
+        "res.communication.github.com",
+        "review-lab.github.com",
+        "rs.github.com",
+        "schrauger.github.com",
+        "skills.github.com",
+        "skyline.github.com",
+        "slack.github.com",
+        "smtp.github.com",
+        "spotlights-feed.github.com",
+        "staging-lab.github.com",
+        "status.github.com",
+        "stg.github.com",
+        "styleguide.github.com",
+        "support.enterprise.github.com",
+        "t.communication.github.com",
+        "talks.github.com",
+        "visualstudio.github.com",
+        "vpn-ca.iad.github.com",
+        "vscode-auth.github.com",
+        "workspaces-dev.github.com",
+        "workspaces-ppe.github.com",
+        "workspaces.github.com",
+        "ws.help.github.com",
+        "ws.support.github.com",
+        "www.api.security.github.com",
+        "www.api.stars.github.com",
+        "www.communication.github.com",
+        "www.github.com",
+        "www.graphql-stage.github.com",
+        "www.graphql.github.com",
+        "www.jira.github.com",
+        "www.maintainers.github.com",
+        "www.partnerportal.github.com",
+        "www.render-lab.github.com",
+        "www.skyline.github.com",
+        "www.smtp.github.com",
+        "www.support.enterprise.github.com",
+        "www.visualstudio.github.com",
+        "www.ws.support.github.com"
+      ],
+      "certificados": [
+        {
+          "id_crtsh": 29824981846,
+          "common_name": "github.com",
+          "nombres_alternativos": [
+            "garage.github.com",
+            "gist.github.com",
+            "github.com",
+            "www.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-10-14T00:00:00",
+          "no_despues": "2027-01-11T23:59:59",
+          "serial": "628ce509d633e3e4de237be5e4e0e4f5"
+        },
+        {
+          "id_crtsh": 29740567377,
+          "common_name": "*.registry.github.com",
+          "nombres_alternativos": [
+            "*.registry.github.com",
+            "registry.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-10-10T00:00:00",
+          "no_despues": "2027-01-07T23:59:59",
+          "serial": "00c5ab164e9290374fba5e36b5bc4545c6"
+        },
+        {
+          "id_crtsh": 29701320122,
+          "common_name": "*.github.com",
+          "nombres_alternativos": [
+            "*.github.com",
+            "github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-10-08T00:00:00",
+          "no_despues": "2027-01-05T23:59:59",
+          "serial": "00870e707bca1b6faecad4242c8005029a"
+        },
+        {
+          "id_crtsh": 29798834937,
+          "common_name": "design-camp.github.com",
+          "nombres_alternativos": [
+            "design-camp.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-10-04T07:13:18",
+          "no_despues": "2027-01-02T07:13:17",
+          "serial": "051c251af14f33afaae2aef2734d4920b18a"
+        },
+        {
+          "id_crtsh": 29723056449,
+          "common_name": "ghicons.github.com",
+          "nombres_alternativos": [
+            "ghicons.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-10-04T03:46:19",
+          "no_despues": "2027-01-02T03:46:18",
+          "serial": "0620bdce6fce461fc24d68992d206239b12b"
+        },
+        {
+          "id_crtsh": 29599214266,
+          "common_name": "*.pkg.github.com",
+          "nombres_alternativos": [
+            "*.pkg.github.com",
+            "pkg.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-10-02T00:00:00",
+          "no_despues": "2026-12-30T23:59:59",
+          "serial": "2ac978ce777c505279ffab96c408629d"
+        },
+        {
+          "id_crtsh": 29569232199,
+          "common_name": "*.smtp.github.com",
+          "nombres_alternativos": [
+            "*.smtp.github.com",
+            "smtp.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-09-25T00:00:00",
+          "no_despues": "2026-12-23T23:59:59",
+          "serial": "00ffd79299a5a0caa4e82a0dc60cbd6d2e"
+        },
+        {
+          "id_crtsh": 29767932861,
+          "common_name": "support.enterprise.github.com",
+          "nombres_alternativos": [
+            "support.enterprise.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-09-19T23:35:20",
+          "no_despues": "2026-12-18T23:35:19",
+          "serial": "05070dc5712401b4c10d05e226c06cbc03e2"
+        },
+        {
+          "id_crtsh": 29675618468,
+          "common_name": "ws.support.github.com",
+          "nombres_alternativos": [
+            "ws.support.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-09-19T23:12:42",
+          "no_despues": "2026-12-18T23:12:41",
+          "serial": "06d7aa3f1e992d160ee9dadc0fb7ed72177c"
+        },
+        {
+          "id_crtsh": 29675824784,
+          "common_name": "api.security.github.com",
+          "nombres_alternativos": [
+            "api.security.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-09-19T23:12:23",
+          "no_despues": "2026-12-18T23:12:22",
+          "serial": "06f1163ac1c5027519058ad6c8a1d5281350"
+        },
+        {
+          "id_crtsh": 29533647640,
+          "common_name": "model-launchkit.github.com",
+          "nombres_alternativos": [
+            "model-launchkit.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-09-17T20:16:48",
+          "no_despues": "2026-12-16T20:16:47",
+          "serial": "0581cb5c98377350544d63ef0c26c51d66eb"
+        },
+        {
+          "id_crtsh": 29520918193,
+          "common_name": "skills.github.com",
+          "nombres_alternativos": [
+            "skills.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-09-17T15:51:52",
+          "no_despues": "2026-12-16T15:51:51",
+          "serial": "06273e72add7caba51096740912cf80b4bb2"
+        },
+        {
+          "id_crtsh": 29713060449,
+          "common_name": "bug-bash.github.com",
+          "nombres_alternativos": [
+            "bug-bash.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-09-05T19:47:19",
+          "no_despues": "2026-12-04T19:47:18",
+          "serial": "054e089657ea038d4e4c8929596a905d2f56"
+        },
+        {
+          "id_crtsh": 29375042519,
+          "common_name": "awesome-copilot.github.com",
+          "nombres_alternativos": [
+            "awesome-copilot.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-09-05T14:17:50",
+          "no_despues": "2026-12-04T14:17:49",
+          "serial": "06b6e2677b20b8aa16af09f498667be23ead"
+        },
+        {
+          "id_crtsh": 29212308008,
+          "common_name": "copilot-reports.github.com",
+          "nombres_alternativos": [
+            "copilot-reports.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-09-01T00:07:53",
+          "no_despues": "2026-11-30T00:07:52",
+          "serial": "05faf4ddfdd7e44e6b72bb661aff1f8ddd98"
+        },
+        {
+          "id_crtsh": 29164720548,
+          "common_name": "copilot-billing-preview.github.com",
+          "nombres_alternativos": [
+            "copilot-billing-preview.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-08-30T13:29:49",
+          "no_despues": "2026-11-28T13:29:48",
+          "serial": "06d3555ef5d14cd872bed973ba7e855bf041"
+        },
+        {
+          "id_crtsh": 29147563935,
+          "common_name": "*.octocaptcha.review-lab.github.com",
+          "nombres_alternativos": [
+            "*.octocaptcha.review-lab.github.com",
+            "octocaptcha.review-lab.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-30T00:00:00",
+          "no_despues": "2026-11-27T23:59:59",
+          "serial": "4a066adb36ba0889cf620a7d1aa69b4f"
+        },
+        {
+          "id_crtsh": 29345217214,
+          "common_name": "gameoff.github.com",
+          "nombres_alternativos": [
+            "gameoff.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-08-28T23:17:19",
+          "no_despues": "2026-11-26T23:17:18",
+          "serial": "05eff1f5e0551cdfde6641a156049aebc95e"
+        },
+        {
+          "id_crtsh": 28973282985,
+          "common_name": "communication.github.com",
+          "nombres_alternativos": [
+            "communication.github.com",
+            "m.communication.github.com",
+            "res.communication.github.com",
+            "t.communication.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-08-19T10:08:58",
+          "no_despues": "2026-11-17T10:08:57",
+          "serial": "0528108ae9821710a5a1fd155b880ea87d41"
+        },
+        {
+          "id_crtsh": 28941777803,
+          "common_name": "dev-days.github.com",
+          "nombres_alternativos": [
+            "dev-days.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-08-18T00:05:09",
+          "no_despues": "2026-11-16T00:05:08",
+          "serial": "06e7afe77bb79f09b86d17b1a5efa3479378"
+        },
+        {
+          "id_crtsh": 28865610444,
+          "common_name": "ws.help.github.com",
+          "nombres_alternativos": [
+            "ws.help.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-08-14T18:28:38",
+          "no_despues": "2026-11-12T18:28:37",
+          "serial": "0628d1b85a0fb37612b25b0d3575b6f46b8c"
+        },
+        {
+          "id_crtsh": 28849204446,
+          "common_name": "ducky.github.com",
+          "nombres_alternativos": [
+            "ducky.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-08-14T07:41:51",
+          "no_despues": "2026-11-12T07:41:50",
+          "serial": "05d5f59d41afd76baab8e3a92aa0b3e396a8"
+        },
+        {
+          "id_crtsh": 28894350321,
+          "common_name": "livesend.github.com",
+          "nombres_alternativos": [
+            "livesend.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-08-14T05:47:26",
+          "no_despues": "2026-11-12T05:47:25",
+          "serial": "05c7100dbe53ed70223836b63091a0791e51"
+        },
+        {
+          "id_crtsh": 28661623958,
+          "common_name": "*.examadmin.github.com",
+          "nombres_alternativos": [
+            "*.examadmin.github.com",
+            "examadmin.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-09T00:00:00",
+          "no_despues": "2026-11-06T23:59:59",
+          "serial": "2015f50ca8a309ce63f7ebc684e4ff8c"
+        },
+        {
+          "id_crtsh": 28661680418,
+          "common_name": "*.examregistration-api.github.com",
+          "nombres_alternativos": [
+            "*.examregistration-api.github.com",
+            "examregistration-api.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-09T00:00:00",
+          "no_despues": "2026-11-06T23:59:59",
+          "serial": "00971364d9ee61b58231a114b234058c2d"
+        },
+        {
+          "id_crtsh": 28661755950,
+          "common_name": "*.examregistration-uat-api.github.com",
+          "nombres_alternativos": [
+            "*.examregistration-uat-api.github.com",
+            "examregistration-uat-api.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-09T00:00:00",
+          "no_despues": "2026-11-06T23:59:59",
+          "serial": "00fd7c8444ae40a1588c68a29ad028b272"
+        },
+        {
+          "id_crtsh": 28528991198,
+          "common_name": "classroom.github.com",
+          "nombres_alternativos": [
+            "classroom.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-08-04T14:09:47",
+          "no_despues": "2026-11-02T14:09:46",
+          "serial": "0698c9bca2ffe3e738182acf6fc12512f1bd"
+        },
+        {
+          "id_crtsh": 28510607316,
+          "common_name": "emails.github.com",
+          "nombres_alternativos": [
+            "emails.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-04T00:00:00",
+          "no_despues": "2026-11-01T23:59:59",
+          "serial": "7f2177cdd6cd7bb29b60e5a225a45c55"
+        },
+        {
+          "id_crtsh": 28510709935,
+          "common_name": "mailing.github.com",
+          "nombres_alternativos": [
+            "mailing.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-04T00:00:00",
+          "no_despues": "2026-11-01T23:59:59",
+          "serial": "00fedf0887ef6eb1663f868c98b4da0d5c"
+        },
+        {
+          "id_crtsh": 28511173702,
+          "common_name": "*.review-lab.github.com",
+          "nombres_alternativos": [
+            "*.review-lab.github.com",
+            "review-lab.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2026-08-04T00:00:00",
+          "no_despues": "2026-11-01T23:59:59",
+          "serial": "1e87ca99df91ab253a451c1fe9d4c431"
+        },
+        {
+          "id_crtsh": 28476246866,
+          "common_name": "*.github.io",
+          "nombres_alternativos": [
+            "*.github.com",
+            "github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-08-02T23:38:02",
+          "no_despues": "2026-10-31T23:38:01",
+          "serial": "059e7c420f8943f524ab370807c836bb57fe"
+        },
+        {
+          "id_crtsh": 28453632039,
+          "common_name": "spotlights-feed.github.com",
+          "nombres_alternativos": [
+            "spotlights-feed.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-08-02T04:31:20",
+          "no_despues": "2026-10-31T04:31:19",
+          "serial": "050360615504d68213de765e453580bcd8cb"
+        },
+        {
+          "id_crtsh": 28305538527,
+          "common_name": "vpn-ca.iad.github.com",
+          "nombres_alternativos": [
+            "vpn-ca.iad.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-07-27T23:30:09",
+          "no_despues": "2026-10-25T23:30:08",
+          "serial": "06989255c5acea21a3b3950f7b5de29b07d1"
+        },
+        {
+          "id_crtsh": 28220567579,
+          "common_name": "api.mcp.github.com",
+          "nombres_alternativos": [
+            "api.mcp.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-07-24T19:38:14",
+          "no_despues": "2026-10-22T19:38:13",
+          "serial": "067d9421961e849cd943d85ed0f5f7f1b4b1"
+        },
+        {
+          "id_crtsh": 27777566568,
+          "common_name": "asset-generator.github.com",
+          "nombres_alternativos": [
+            "asset-generator.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+          "no_antes": "2026-07-08T07:47:52",
+          "no_despues": "2026-10-06T07:47:51",
+          "serial": "05184c0455f714a1743764fc1bb6c31495d0"
+        },
+        {
+          "id_crtsh": 27212647776,
+          "common_name": "dev.gtm.github.com",
+          "nombres_alternativos": [
+            "dev.gtm.github.com"
+          ],
+          "emisor": "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=GeoTrust TLS RSA CA G1",
+          "no_antes": "2026-06-15T00:00:00",
+          "no_despues": "2026-12-15T23:59:59",
+          "serial": "0a4a031ff2524868e02353bf93febd6a"
+        },
+        {
+          "id_crtsh": 27265751983,
+          "common_name": "gsnlink.github.com",
+          "nombres_alternativos": [
+            "gsnlink.github.com"
+          ],
+          "emisor": "C=US, O=Amazon, CN=Amazon RSA 2048 M04",
+          "no_antes": "2026-06-12T00:00:00",
+          "no_despues": "2026-12-26T23:59:59",
+          "serial": "02050c86c8973b455cfc0b15b9fa4f4f"
+        },
+        {
+          "id_crtsh": 26898585885,
+          "common_name": "*.proxima-review-lab.github.com",
+          "nombres_alternativos": [
+            "*.proxima-review-lab.github.com",
+            "proxima-review-lab.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+          "no_antes": "2026-06-04T23:15:24",
+          "no_despues": "2026-09-02T23:15:23",
+          "serial": "06d8bed521a761c9beeb665392c56e92c614"
+        },
+        {
+          "id_crtsh": 24683180094,
+          "common_name": "f.cloud.github.com",
+          "nombres_alternativos": [
+            "f.cloud.github.com"
+          ],
+          "emisor": "C=BE, O=GlobalSign nv-sa, CN=GlobalSign Atlas R3 DV TLS CA 2026 Q1",
+          "no_antes": "2026-02-27T20:05:17",
+          "no_despues": "2027-03-31T20:05:16",
+          "serial": "01c5a5d08cd6e03019936de7f0c7076d"
+        },
+        {
+          "id_crtsh": 23071390749,
+          "common_name": "mona-arcade.github.com",
+          "nombres_alternativos": [
+            "mona-arcade.github.com"
+          ],
+          "emisor": "C=US, O=Let's Encrypt, CN=R12",
+          "no_antes": "2025-12-12T08:25:51",
+          "no_despues": "2026-03-12T08:25:50",
+          "serial": "051d4f54a9669d45b990a2baf5cf6c2f4e74"
+        },
+        {
+          "id_crtsh": 20881120850,
+          "common_name": "examregistration.github.com",
+          "nombres_alternativos": [
+            "examregistration.github.com"
+          ],
+          "emisor": "C=US, O=\"DigiCert, Inc.\", CN=GeoTrust Global TLS RSA4096 SHA256 2022 CA1",
+          "no_antes": "2025-09-08T00:00:00",
+          "no_despues": "2026-03-08T23:59:59",
+          "serial": "066112bd0aef86bb8f4c1ef5390b828e"
+        },
+        {
+          "id_crtsh": 20811542653,
+          "common_name": "*.examadmin-uat.github.com",
+          "nombres_alternativos": [
+            "*.examadmin-uat.github.com",
+            "examadmin-uat.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2025-09-05T00:00:00",
+          "no_despues": "2026-09-05T23:59:59",
+          "serial": "00b525995bf7a439e1eb3c744372ff973c"
+        },
+        {
+          "id_crtsh": 20035964173,
+          "common_name": "examadmin.github.com",
+          "nombres_alternativos": [
+            "examadmin.github.com"
+          ],
+          "emisor": "C=US, O=\"DigiCert, Inc.\", CN=GeoTrust Global TLS RSA4096 SHA256 2022 CA1",
+          "no_antes": "2025-07-31T00:00:00",
+          "no_despues": "2026-01-31T23:59:59",
+          "serial": "05800c82e5ff05b2a7c77b5f7d296bf6"
+        },
+        {
+          "id_crtsh": 20811557516,
+          "common_name": "examadmin-uat.github.com",
+          "nombres_alternativos": [
+            "examadmin-uat.github.com"
+          ],
+          "emisor": "C=US, O=\"DigiCert, Inc.\", CN=GeoTrust Global TLS RSA4096 SHA256 2022 CA1",
+          "no_antes": "2025-07-31T00:00:00",
+          "no_despues": "2026-01-31T23:59:59",
+          "serial": "0878ce73f7c9f72e717a1d72f5c1166a"
+        },
+        {
+          "id_crtsh": 20035945537,
+          "common_name": "examregistration-api.github.com",
+          "nombres_alternativos": [
+            "examregistration-api.github.com"
+          ],
+          "emisor": "C=US, O=\"DigiCert, Inc.\", CN=GeoTrust Global TLS RSA4096 SHA256 2022 CA1",
+          "no_antes": "2025-07-31T00:00:00",
+          "no_despues": "2026-01-31T23:59:59",
+          "serial": "0789819b7cdc243660d80032bf22a1f4"
+        },
+        {
+          "id_crtsh": 20036675896,
+          "common_name": "examregistration-uat-api.github.com",
+          "nombres_alternativos": [
+            "examregistration-uat-api.github.com"
+          ],
+          "emisor": "C=US, O=\"DigiCert, Inc.\", CN=GeoTrust Global TLS RSA4096 SHA256 2022 CA1",
+          "no_antes": "2025-07-31T00:00:00",
+          "no_despues": "2026-01-31T23:59:59",
+          "serial": "0aef25dcb4edc9bb6111043beeca5b90"
+        },
+        {
+          "id_crtsh": 20035982324,
+          "common_name": "examregistration-uat.github.com",
+          "nombres_alternativos": [
+            "examregistration-uat.github.com"
+          ],
+          "emisor": "C=US, O=\"DigiCert, Inc.\", CN=GeoTrust Global TLS RSA4096 SHA256 2022 CA1",
+          "no_antes": "2025-07-31T00:00:00",
+          "no_despues": "2026-01-31T23:59:59",
+          "serial": "09e11d47a27b48e04c586632456bf0bf"
+        },
+        {
+          "id_crtsh": 19383785100,
+          "common_name": "import2.github.com",
+          "nombres_alternativos": [
+            "import2.github.com",
+            "importer2.github.com",
+            "porter2.github.com"
+          ],
+          "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+          "no_antes": "2025-07-02T00:00:00",
+          "no_despues": "2026-07-02T23:59:59",
+          "serial": "00e297d7b916aabfafb8a505f0a28cfe7c"
+        }
+      ],
+      "hallazgos": [
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificados TLS expirados",
+          "detalle": "27 certificado(s) expirado(s) según CT logs, 19 en los últimos 90 días. Un certificado expirado en el registro no confirma que el sitio lo siga usando: conviene revisar primero los más recientes.",
+          "evidencia": {
+            "total": 27,
+            "ultimos_90_dias": 19,
+            "certificados": [
+              {
+                "common_name": "communication.github.com",
+                "dias_expirado": 3,
+                "no_despues": "2026-11-17T10:08:57",
+                "id_crtsh": 28973282985
+              },
+              {
+                "common_name": "dev-days.github.com",
+                "dias_expirado": 4,
+                "no_despues": "2026-11-16T00:05:08",
+                "id_crtsh": 28941777803
+              },
+              {
+                "common_name": "ws.help.github.com",
+                "dias_expirado": 8,
+                "no_despues": "2026-11-12T18:28:37",
+                "id_crtsh": 28865610444
+              },
+              {
+                "common_name": "ducky.github.com",
+                "dias_expirado": 8,
+                "no_despues": "2026-11-12T07:41:50",
+                "id_crtsh": 28849204446
+              },
+              {
+                "common_name": "livesend.github.com",
+                "dias_expirado": 8,
+                "no_despues": "2026-11-12T05:47:25",
+                "id_crtsh": 28894350321
+              },
+              {
+                "common_name": "*.examadmin.github.com",
+                "dias_expirado": 13,
+                "no_despues": "2026-11-06T23:59:59",
+                "id_crtsh": 28661623958
+              },
+              {
+                "common_name": "*.examregistration-api.github.com",
+                "dias_expirado": 13,
+                "no_despues": "2026-11-06T23:59:59",
+                "id_crtsh": 28661680418
+              },
+              {
+                "common_name": "*.examregistration-uat-api.github.com",
+                "dias_expirado": 13,
+                "no_despues": "2026-11-06T23:59:59",
+                "id_crtsh": 28661755950
+              },
+              {
+                "common_name": "classroom.github.com",
+                "dias_expirado": 18,
+                "no_despues": "2026-11-02T14:09:46",
+                "id_crtsh": 28528991198
+              },
+              {
+                "common_name": "emails.github.com",
+                "dias_expirado": 18,
+                "no_despues": "2026-11-01T23:59:59",
+                "id_crtsh": 28510607316
+              },
+              {
+                "common_name": "mailing.github.com",
+                "dias_expirado": 18,
+                "no_despues": "2026-11-01T23:59:59",
+                "id_crtsh": 28510709935
+              },
+              {
+                "common_name": "*.review-lab.github.com",
+                "dias_expirado": 18,
+                "no_despues": "2026-11-01T23:59:59",
+                "id_crtsh": 28511173702
+              },
+              {
+                "common_name": "*.github.io",
+                "dias_expirado": 19,
+                "no_despues": "2026-10-31T23:38:01",
+                "id_crtsh": 28476246866
+              },
+              {
+                "common_name": "spotlights-feed.github.com",
+                "dias_expirado": 20,
+                "no_despues": "2026-10-31T04:31:19",
+                "id_crtsh": 28453632039
+              },
+              {
+                "common_name": "vpn-ca.iad.github.com",
+                "dias_expirado": 25,
+                "no_despues": "2026-10-25T23:30:08",
+                "id_crtsh": 28305538527
+              },
+              {
+                "common_name": "api.mcp.github.com",
+                "dias_expirado": 29,
+                "no_despues": "2026-10-22T19:38:13",
+                "id_crtsh": 28220567579
+              },
+              {
+                "common_name": "asset-generator.github.com",
+                "dias_expirado": 45,
+                "no_despues": "2026-10-06T07:47:51",
+                "id_crtsh": 27777566568
+              },
+              {
+                "common_name": "*.examadmin-uat.github.com",
+                "dias_expirado": 75,
+                "no_despues": "2026-09-05T23:59:59",
+                "id_crtsh": 20811542653
+              },
+              {
+                "common_name": "*.proxima-review-lab.github.com",
+                "dias_expirado": 78,
+                "no_despues": "2026-09-02T23:15:23",
+                "id_crtsh": 26898585885
+              },
+              {
+                "common_name": "import2.github.com",
+                "dias_expirado": 140,
+                "no_despues": "2026-07-02T23:59:59",
+                "id_crtsh": 19383785100
+              },
+              {
+                "common_name": "mona-arcade.github.com",
+                "dias_expirado": 253,
+                "no_despues": "2026-03-12T08:25:50",
+                "id_crtsh": 23071390749
+              },
+              {
+                "common_name": "examregistration.github.com",
+                "dias_expirado": 256,
+                "no_despues": "2026-03-08T23:59:59",
+                "id_crtsh": 20881120850
+              },
+              {
+                "common_name": "examadmin.github.com",
+                "dias_expirado": 292,
+                "no_despues": "2026-01-31T23:59:59",
+                "id_crtsh": 20035964173
+              },
+              {
+                "common_name": "examadmin-uat.github.com",
+                "dias_expirado": 292,
+                "no_despues": "2026-01-31T23:59:59",
+                "id_crtsh": 20811557516
+              },
+              {
+                "common_name": "examregistration-api.github.com",
+                "dias_expirado": 292,
+                "no_despues": "2026-01-31T23:59:59",
+                "id_crtsh": 20035945537
+              },
+              {
+                "common_name": "examregistration-uat-api.github.com",
+                "dias_expirado": 292,
+                "no_despues": "2026-01-31T23:59:59",
+                "id_crtsh": 20036675896
+              },
+              {
+                "common_name": "examregistration-uat.github.com",
+                "dias_expirado": 292,
+                "no_despues": "2026-01-31T23:59:59",
+                "id_crtsh": 20035982324
+              }
+            ]
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de support.enterprise.github.com expira en 29 día(s).",
+          "evidencia": {
+            "common_name": "support.enterprise.github.com",
+            "no_despues": "2026-12-18T23:35:19",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+            "id_crtsh": 29767932861
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de ws.support.github.com expira en 29 día(s).",
+          "evidencia": {
+            "common_name": "ws.support.github.com",
+            "no_despues": "2026-12-18T23:12:41",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+            "id_crtsh": 29675618468
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de api.security.github.com expira en 29 día(s).",
+          "evidencia": {
+            "common_name": "api.security.github.com",
+            "no_despues": "2026-12-18T23:12:22",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+            "id_crtsh": 29675824784
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de model-launchkit.github.com expira en 26 día(s).",
+          "evidencia": {
+            "common_name": "model-launchkit.github.com",
+            "no_despues": "2026-12-16T20:16:47",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+            "id_crtsh": 29533647640
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de skills.github.com expira en 26 día(s).",
+          "evidencia": {
+            "common_name": "skills.github.com",
+            "no_despues": "2026-12-16T15:51:51",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+            "id_crtsh": 29520918193
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de bug-bash.github.com expira en 14 día(s).",
+          "evidencia": {
+            "common_name": "bug-bash.github.com",
+            "no_despues": "2026-12-04T19:47:18",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+            "id_crtsh": 29713060449
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de awesome-copilot.github.com expira en 14 día(s).",
+          "evidencia": {
+            "common_name": "awesome-copilot.github.com",
+            "no_despues": "2026-12-04T14:17:49",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+            "id_crtsh": 29375042519
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de copilot-reports.github.com expira en 10 día(s).",
+          "evidencia": {
+            "common_name": "copilot-reports.github.com",
+            "no_despues": "2026-11-30T00:07:52",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+            "id_crtsh": 29212308008
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de copilot-billing-preview.github.com expira en 8 día(s).",
+          "evidencia": {
+            "common_name": "copilot-billing-preview.github.com",
+            "no_despues": "2026-11-28T13:29:48",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR1",
+            "id_crtsh": 29164720548
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de *.octocaptcha.review-lab.github.com expira en 8 día(s).",
+          "evidencia": {
+            "common_name": "*.octocaptcha.review-lab.github.com",
+            "no_despues": "2026-11-27T23:59:59",
+            "emisor": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+            "id_crtsh": 29147563935
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de gameoff.github.com expira en 7 día(s).",
+          "evidencia": {
+            "common_name": "gameoff.github.com",
+            "no_despues": "2026-11-26T23:17:18",
+            "emisor": "C=US, O=Let's Encrypt, CN=YR2",
+            "id_crtsh": 29345217214
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "configuracion",
+          "severidad": "medio",
+          "titulo": "Certificado TLS próximo a expirar",
+          "detalle": "El certificado de dev.gtm.github.com expira en 26 día(s).",
+          "evidencia": {
+            "common_name": "dev.gtm.github.com",
+            "no_despues": "2026-12-15T23:59:59",
+            "emisor": "C=US, O=DigiCert Inc, OU=www.digicert.com, CN=GeoTrust TLS RSA CA G1",
+            "id_crtsh": 27212647776
+          }
+        },
+        {
+          "modulo_origen": "subdominios_tls",
+          "categoria": "infraestructura",
+          "severidad": "medio",
+          "titulo": "Subdominios con nombre sensible expuestos",
+          "detalle": "Se encontraron 8 subdominio(s) cuyo nombre sugiere un panel administrativo, entorno de pruebas o herramienta interna.",
+          "evidencia": {
+            "subdominios": [
+              "codespaces-dev.github.com",
+              "dev-days.github.com",
+              "dev.gtm.github.com",
+              "examadmin-uat.github.com",
+              "examadmin.github.com",
+              "staging-lab.github.com",
+              "vpn-ca.iad.github.com",
+              "workspaces-dev.github.com"
+            ]
+          }
+        }
+      ],
+      "checks_no_disponibles": [
+        "subfinder",
+        "amass"
+      ]
+    },
+    "whois_rdap": {
+      "dominio": "github.com",
+      "fecha_escaneo": "2026-11-19T20:33:28.211772+00:00",
+      "registros": {
+        "rdap": {
+          "estado": "ok",
+          "registrador": "MarkMonitor Inc.",
+          "fecha_registro": "2007-10-09T18:20:50+00:00",
+          "fecha_vencimiento": "2028-10-09T18:20:50+00:00",
+          "ultima_modificacion": "2026-09-07T09:22:52+00:00",
+          "estados": [
+            "clientdeleteprohibited",
+            "clienttransferprohibited",
+            "clientupdateprohibited"
+          ],
+          "nameservers": [
+            "dns1.p08.nsone.net",
+            "dns2.p08.nsone.net",
+            "dns3.p08.nsone.net",
+            "dns4.p08.nsone.net",
+            "ns-1283.awsdns-32.org",
+            "ns-1707.awsdns-21.co.uk",
+            "ns-421.awsdns-52.com",
+            "ns-520.awsdns-01.net"
+          ],
+          "dnssec_firmado": false,
+          "roles_con_contacto_visible": []
+        }
+      },
+      "hallazgos": [
+        {
+          "modulo_origen": "whois_rdap",
+          "categoria": "configuracion",
+          "severidad": "informativo",
+          "titulo": "Sin hallazgos",
+          "detalle": "Las revisiones del registro no detectaron problemas.",
+          "evidencia": {}
+        }
+      ],
+      "checks_no_disponibles": []
+    },
+    "web_fingerprint": {
+      "dominio": "github.com",
+      "fecha_escaneo": "2026-11-19T20:33:28.211677+00:00",
+      "url_final": "https://github.com/",
+      "codigo_http": 200,
+      "tecnologias": [],
+      "hallazgos": [
+        {
+          "modulo_origen": "web_fingerprint",
+          "categoria": "configuracion",
+          "severidad": "bajo",
+          "titulo": "Cookies sin atributo HttpOnly",
+          "detalle": "Estas cookies pueden leerse desde JavaScript. Revisar si alguna es de sesión (las de analítica suelen necesitarlo).",
+          "evidencia": {
+            "cookies": [
+              "_octo"
+            ]
+          }
+        }
+      ],
+      "checks_no_disponibles": []
+    },
+    "identidad_fugas": {
+      "dominio": "github.com",
+      "fecha_escaneo": "2026-11-19T20:33:28.226536+00:00",
+      "correos_expuestos": [],
+      "dkim_selectores": [
+        "google",
+        "k1",
+        "s1",
+        "s2",
+        "selector1"
+      ],
+      "hallazgos": [
+        {
+          "modulo_origen": "identidad_fugas",
+          "categoria": "identidad",
+          "severidad": "bajo",
+          "titulo": "Claves DKIM de 1024 bits",
+          "detalle": "Una o más claves DKIM parecen ser RSA de 1024 bits. Cumple el mínimo del RFC 8301, pero se recomienda rotarlas a 2048 bits.",
+          "evidencia": {
+            "total": 2,
+            "claves": [
+              {
+                "selector": "k1",
+                "bytes_de_clave": 162
+              },
+              {
+                "selector": "selector1",
+                "bytes_de_clave": 162
+              }
+            ]
+          }
+        }
+      ],
+      "checks_no_disponibles": [
+        "brechas"
+      ]
+    }
+  }
+}
