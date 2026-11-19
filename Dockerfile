@@ -7,6 +7,9 @@
 #     arm64 (Mac con chip Apple).
 FROM golang:1.24-bookworm AS herramientas
 ENV CGO_ENABLED=0
+# subfinder 2.17 exige Go >= 1.26 y esta imagen trae 1.24 con GOTOOLCHAIN=local:
+# "auto" deja que Go descargue por sí solo la versión que pida cada herramienta.
+ENV GOTOOLCHAIN=auto
 RUN go install github.com/owasp-amass/amass/v4/...@v4.2.0 \
  && go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@v2.17.0
 
