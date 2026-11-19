@@ -310,19 +310,42 @@ def check_certificados_por_expirar(certificados, dias_aviso=DIAS_AVISO_EXPIRACIO
     return hallazgos
 
 
-# Fragmentos de nombre que suelen indicar superficie expuesta sin querer
-PATRONES_SENSIBLES = (
-    "admin", "staging", "dev", "test", "vpn", "git", "jenkins",
-    "grafana", "kibana", "backup", "api-internal", "intranet",
+# Palabras que suelen indicar superficie expuesta sin querer.
+# Las cortas (dev, test, vpn, git) deben ser una palabra completa del nombre
+# para no marcar "digital" ni "latest"; las largas también cuentan si el nombre
+# las contiene al inicio o al final de una palabra (ej. "examadmin").
+PALABRAS_CORTAS = ("dev", "test", "vpn", "git")
+PALABRAS_LARGAS = (
+    "admin", "staging", "jenkins", "grafana", "kibana", "backup", "intranet",
 )
+COMPUESTOS = ("api-internal",)
+
+
+def _nombre_sensible(etiquetas):
+    """`etiquetas` es la parte del nombre a la izquierda del dominio (ej. 'dev-days')."""
+    if any(compuesto in etiquetas for compuesto in COMPUESTOS):
+        return True
+    for palabra in re.split(r"[.\-_]", etiquetas):
+        palabra = palabra.rstrip("0123456789")   # dev01, test2, staging2
+        if palabra in PALABRAS_CORTAS:
+            return True
+        if any(palabra.startswith(p) or palabra.endswith(p) for p in PALABRAS_LARGAS):
+            return True
+    return False
 
 
 def check_subdominios_sensibles(subdominios, dominio_base):
     hallazgos = []
-    encontrados = [
-        s for s in subdominios
-        if any(patron in s.removesuffix("." + dominio_base) for patron in PATRONES_SENSIBLES)
-    ]
+    encontrados = set()
+    for nombre in subdominios:
+        # "*.x.dominio" y "x.dominio" son el mismo subdominio
+        limpio = nombre.removeprefix("*.")
+        # El dominio raíz no es un subdominio: su propio nombre no cuenta
+        if limpio == dominio_base:
+            continue
+        if _nombre_sensible(limpio.removesuffix("." + dominio_base)):
+            encontrados.add(limpio)
+    encontrados = sorted(encontrados)
     if encontrados:
         hallazgos.append(Finding(
             MODULE_NAME, Category.INFRASTRUCTURE, Severity.MEDIUM,

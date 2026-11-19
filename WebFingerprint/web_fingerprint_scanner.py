@@ -171,13 +171,20 @@ def separar_producto(texto):
     return texto, None
 
 
-def detectar_tecnologias(respuesta):
+def _es_el_dominio(nombre, dominio):
+    # Algunos sitios (ej. GitHub) mandan "Server: github.com": es el nombre del
+    # sitio, no un software
+    nombre = nombre.lower().rstrip(".")
+    return bool(dominio) and (nombre == dominio or nombre.endswith("." + dominio))
+
+
+def detectar_tecnologias(respuesta, dominio=None):
     """Lista de {nombre, version, fuente} sin repetidos."""
     encontradas = []
 
     def agregar(texto, fuente):
         nombre, version = separar_producto(texto)
-        if nombre:
+        if nombre and not _es_el_dominio(nombre, dominio):
             encontradas.append({"nombre": nombre, "version": version, "fuente": fuente})
 
     for cabecera in ("server", "x-powered-by"):
@@ -351,7 +358,7 @@ class WebFingerprintScanner:
 
         reporte.url_final = respuesta.url_final
         reporte.codigo_http = respuesta.codigo
-        reporte.tecnologias = detectar_tecnologias(respuesta)
+        reporte.tecnologias = detectar_tecnologias(respuesta, dominio)
 
         redirige = None
         if respuesta.esquema == "https":
