@@ -16,10 +16,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
+from pathlib import Path
 
 import requests
 
@@ -35,6 +37,18 @@ USER_AGENT = "Horus-Collector/1.0 (+https://github.com/Nova-Systems-Tec)"
 
 # Días antes de expirar un certificado para marcarlo como hallazgo
 DIAS_AVISO_EXPIRACION = 30
+
+# Tiempo máximo de cada herramienta externa. Subfinder tardó ~30-60 s con
+# github.com y con 60 s se cortaba; crt.sh + 90 + 120 cabe en los 300 s que
+# el orquestador le da al módulo.
+SUBFINDER_TIMEOUT_S = 90
+AMASS_TIMEOUT_S = 120
+
+# Un dominio grande puede devolver decenas de miles de subdominios (github.com:
+# ~50 000). Se revisan todos, pero el reporte guarda solo una parte para no
+# inflar Redis ni la base de datos.
+MAX_SUBDOMINIOS_REPORTE = 5000
+MAX_SUBDOMINIOS_EVIDENCIA = 200
 
 # Nombre del módulo; se guarda en cada hallazgo para saber quién lo generó
 MODULE_NAME = "subdominios_tls"
@@ -89,6 +103,7 @@ class ScanReport:
     dominio: str
     fecha_escaneo: str
     subdominios: list = field(default_factory=list)
+    subdominios_total: int = 0      # cuántos se encontraron (el listado puede estar recortado)
     certificados: list = field(default_factory=list)
     hallazgos: list = field(default_factory=list)
     checks_no_disponibles: list = field(default_factory=list)
@@ -199,7 +214,7 @@ def _herramienta_disponible(nombre):
     return shutil.which(nombre) is not None
 
 
-def correr_subfinder(dominio, timeout=60):
+def correr_subfinder(dominio, timeout=SUBFINDER_TIMEOUT_S):
     # subfinder -d dominio -silent  ->  un subdominio por línea en stdout
     if not _herramienta_disponible("subfinder"):
         return FuenteStatus.NO_INSTALADO, []
@@ -218,28 +233,43 @@ def correr_subfinder(dominio, timeout=60):
         return FuenteStatus.UNAVAILABLE, []
 
 
-def correr_amass(dominio, timeout=120):
-    # amass enum -passive -d dominio -json archivo.json
+# Amass 4.x imprime relaciones del grafo, una por línea, por ejemplo:
+#   github.com (FQDN) --> ns_record --> dns1.p08.nsone.net (FQDN)
+#   140.82.112.0/22 (Netblock) --> contains --> 140.82.112.21 (IPAddress)
+# (la opción -json de la versión 3 ya no existe). Solo interesan los (FQDN).
+FQDN_AMASS = re.compile(r"([A-Za-z0-9*._-]+) \(FQDN\)")
+
+
+def pertenece_al_dominio(nombre, dominio):
+    return nombre == dominio or nombre.endswith("." + dominio)
+
+
+def nombres_de_amass(texto, dominio):
+    """Subdominios de `dominio` que aparecen en la salida de texto de amass."""
+    encontrados = set()
+    for linea in texto.splitlines():
+        for nombre in FQDN_AMASS.findall(linea):
+            nombre = nombre.lower().rstrip(".")
+            # amass también lista nombres de otros dominios (ej. los NS de AWS)
+            if pertenece_al_dominio(nombre, dominio):
+                encontrados.add(nombre)
+    return sorted(encontrados)
+
+
+def correr_amass(dominio, timeout=AMASS_TIMEOUT_S):
+    # amass enum -passive -d dominio -o archivo.txt
     if not _herramienta_disponible("amass"):
         return FuenteStatus.NO_INSTALADO, []
-    salida_json = f"/tmp/amass_{dominio}.json"
     try:
-        subprocess.run(
-            ["amass", "enum", "-passive", "-d", dominio, "-json", salida_json],
-            capture_output=True, text=True, timeout=timeout,
-        )
-        encontrados = set()
-        with open(salida_json, "r", encoding="utf-8") as f:
-            for linea in f:
-                try:
-                    registro = json.loads(linea)
-                    nombre = registro.get("name", "").strip().lower()
-                    if nombre:
-                        encontrados.add(nombre)
-                except json.JSONDecodeError:
-                    continue
-        return FuenteStatus.OK, sorted(encontrados)
-    except (subprocess.SubprocessError, OSError, FileNotFoundError):
+        with tempfile.TemporaryDirectory() as carpeta:
+            salida = Path(carpeta) / "amass.txt"
+            subprocess.run(
+                ["amass", "enum", "-passive", "-d", dominio, "-o", str(salida)],
+                capture_output=True, text=True, timeout=timeout,
+            )
+            texto = salida.read_text(encoding="utf-8", errors="replace")
+        return FuenteStatus.OK, nombres_de_amass(texto, dominio)
+    except (subprocess.SubprocessError, OSError):
         return FuenteStatus.UNAVAILABLE, []
 
 
@@ -352,7 +382,10 @@ def check_subdominios_sensibles(subdominios, dominio_base):
             "Subdominios con nombre sensible expuestos",
             f"Se encontraron {len(encontrados)} subdominio(s) cuyo nombre sugiere "
             "un panel administrativo, entorno de pruebas o herramienta interna.",
-            {"subdominios": encontrados},
+            {
+                "total": len(encontrados),
+                "subdominios": encontrados[:MAX_SUBDOMINIOS_EVIDENCIA],
+            },
         ))
     return hallazgos
 
@@ -392,12 +425,16 @@ class SubdominiosTlsScanner:
 
         # Paso 3: unir y deduplicar subdominios de las 3 fuentes
         todos = set(subdominios_crtsh) | set(subdominios_subfinder) | set(subdominios_amass)
-        report.subdominios = sorted(todos)
+        # subfinder puede traer nombres fuera del dominio escaneado
+        todos = {n for n in todos if pertenece_al_dominio(n.removeprefix("*."), dominio)}
+        ordenados = sorted(todos)
+        report.subdominios_total = len(ordenados)
+        report.subdominios = ordenados[:MAX_SUBDOMINIOS_REPORTE]
 
         # Paso 4: correr los checks sobre los datos ya recolectados
         report.hallazgos.extend(check_certificados_expirados(certificados))
         report.hallazgos.extend(check_certificados_por_expirar(certificados))
-        report.hallazgos.extend(check_subdominios_sensibles(report.subdominios, dominio))
+        report.hallazgos.extend(check_subdominios_sensibles(ordenados, dominio))
 
         return report
 
