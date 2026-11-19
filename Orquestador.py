@@ -44,10 +44,16 @@ MODULES = [
     ModuleSpec("dns", "DNS/dns_scanner.py", timeout=60),
     # amass (120s) + subfinder (60s) + crt.sh con reintentos
     ModuleSpec("subdominios_tls", "Subdominios/subdominios_tls_scanner.py", timeout=300),
+    # RDAP: bootstrap de IANA + consulta al registro, con 15s y 2 reintentos cada una
+    ModuleSpec("whois_rdap", "WHOIS/whois_rdap_scanner.py", timeout=120),
+    # GET https + respaldo http + comprobación de redirección, con 10s y 2 reintentos cada uno
+    ModuleSpec("web_fingerprint", "WebFingerprint/web_fingerprint_scanner.py", timeout=90),
+    # 5 páginas del sitio + selectores DKIM + hasta 20 consultas a HIBP (si hay HIBP_API_KEY)
+    ModuleSpec("identidad_fugas", "IdentidadFugas/identidad_fugas_scanner.py", timeout=300),
 ]
 
-# Cuántos módulos corren al mismo tiempo
-MAX_WORKERS = 4
+# Cuántos módulos corren al mismo tiempo (uno por módulo, para que ninguno espere turno)
+MAX_WORKERS = 5
 
 # Reintentos solo cuando el módulo falla por timeout o error inesperado
 RETRIES = 1
