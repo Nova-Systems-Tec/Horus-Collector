@@ -1,0 +1,11 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+_Examples/
+reporte.json
+resumen.json
+*.md
