@@ -27,11 +27,33 @@ from pathlib import Path
 
 MODULO_ORIGEN = "subdominios_tls"
 CATEGORIA = "infraestructura"   # valor del enum categoria_riesgo (migración 003)
-TITULO = "Subdominio con nombre sensible expuesto"
 RECOMENDACION = (
     "Restringir el acceso (VPN o lista de IPs permitidas) o eliminar el "
     "registro DNS si el subdominio no es necesario."
 )
+
+# Mismos fragmentos que PATRONES_SENSIBLES del scanner, pero separados por el
+# riesgo real de exposición en vez de marcar todo con severidad fija "medio".
+PATRONES_ALTO = ("admin", "vpn", "git", "jenkins", "grafana", "kibana", "backup", "api-internal", "intranet")
+PATRONES_MEDIO = ("staging", "dev", "test")
+
+TITULOS = {
+    "alto": "Subdominio de administración/control expuesto",
+    "medio": "Subdominio de entorno no productivo expuesto",
+}
+DETALLES = {
+    "alto": "sugiere un panel administrativo, VPN, CI/CD o herramienta interna con acceso privilegiado.",
+    "medio": "sugiere un entorno de desarrollo o pruebas accesible públicamente.",
+}
+
+
+def _clasificar(subdominio, dominio_base):
+    nombre = subdominio.removesuffix("." + dominio_base) if dominio_base else subdominio
+    if any(patron in nombre for patron in PATRONES_ALTO):
+        return "alto"
+    if any(patron in nombre for patron in PATRONES_MEDIO):
+        return "medio"
+    return "medio"  # fragmento sensible no catalogado: se trata como medio por defecto
 
 # Columnas de `hallazgos` que llena el collector. El resto las asigna la BD
 # (id, estado='abierto') o el módulo de ML después (criticidad_ml,
@@ -48,7 +70,9 @@ VALUES
 
 
 def parsear(reporte):
-    """Reporte del scanner (dict) -> resumen con un hallazgo por subdominio inseguro."""
+    """Reporte del scanner (dict) -> resumen con un hallazgo por nivel de severidad
+    (no uno por subdominio), clasificado por el patrón de nombre encontrado.
+    """
     dominio = reporte.get("dominio", "")
     fecha = reporte.get("fecha_escaneo")
 
@@ -59,21 +83,27 @@ def parsear(reporte):
         for sub in (h.get("evidencia") or {}).get("subdominios", [])
     })
 
+    por_severidad = {"alto": [], "medio": []}
+    for sub in inseguros:
+        por_severidad[_clasificar(sub, dominio)].append(sub)
+
     hallazgos = [
         {
             "modulo_origen": MODULO_ORIGEN,
             "categoria": CATEGORIA,
-            "titulo": TITULO,
+            "severidad": severidad,
+            "titulo": TITULOS[severidad],
             "detalle": (
-                f"{sub} sugiere un panel administrativo, entorno de pruebas "
-                "o herramienta interna."
+                f"{len(subs)} subdominio(s) ({', '.join(subs[:5])}"
+                f"{', …' if len(subs) > 5 else ''}) {DETALLES[severidad]}"
             ),
-            "activo_afectado": sub,
-            "evidencia": {"dominio": dominio},
+            "activo_afectado": f"{len(subs)} subdominio(s)",
+            "evidencia": {"dominio": dominio, "subdominios": subs},
             "recomendacion": RECOMENDACION,
             "fecha_deteccion": fecha,
         }
-        for sub in inseguros
+        for severidad, subs in por_severidad.items()
+        if subs
     ]
 
     return {
